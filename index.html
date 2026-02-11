@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BaksoBoss POS v4 - Auto Format</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; }
+        .sidebar-gradient { background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%); }
+        .active-menu { background-color: #f97316 !important; color: white !important; box-shadow: 0 10px 20px -5px rgba(249, 115, 22, 0.4); }
+        .card-shadow { box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05); }
+        /* Animasi saat data masuk */
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+        .animate-item { animation: slideIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row overflow-x-hidden">
+
+    <aside class="w-full md:w-72 sidebar-gradient text-white p-6 flex flex-col h-screen sticky top-0 z-50">
+        <div class="flex items-center gap-3 mb-10 px-2">
+            <div class="bg-orange-500 p-2.5 rounded-2xl text-2xl shadow-lg shadow-orange-500/20">
+                <i class="fas fa-bowl-food"></i>
+            </div>
+            <h1 class="text-2xl font-extrabold tracking-tighter italic">BAKSO<span class="text-orange-500">BOSS</span></h1>
+        </div>
+
+        <nav class="flex-1 space-y-3">
+            <button onclick="changeTab('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center gap-4 px-5 py-4 rounded-2xl font-bold transition-all active-menu">
+                <i class="fas fa-chart-pie w-6"></i> Dashboard
+            </button>
+            <button onclick="changeTab('makanan')" id="nav-makanan" class="nav-btn w-full flex items-center gap-4 px-5 py-4 text-slate-400 hover:bg-slate-800 rounded-2xl font-bold transition-all">
+                <i class="fas fa-utensils w-6"></i> Menu Bakso
+            </button>
+            <button onclick="changeTab('minuman')" id="nav-minuman" class="nav-btn w-full flex items-center gap-4 px-5 py-4 text-slate-400 hover:bg-slate-800 rounded-2xl font-bold transition-all">
+                <i class="fas fa-glass-water w-6"></i> Minuman Segar
+            </button>
+        </nav>
+
+        <div class="mt-auto p-4 bg-white/5 rounded-2xl border border-white/10">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-orange-500 flex items-center justify-center font-bold text-white">A</div>
+                <div class="text-left">
+                    <p class="text-sm font-bold">Admin Toko</p>
+                    <p class="text-[10px] text-orange-400 font-bold tracking-widest uppercase italic italic">Kasir Aktif</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="flex-1 p-6 md:p-10">
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-10">
+            <div class="bg-white p-8 rounded-[2.5rem] card-shadow border border-slate-100 relative overflow-hidden">
+                <div class="absolute right-[-10px] top-[-10px] opacity-5 text-7xl text-orange-600 rotate-12"><i class="fas fa-money-bill-wave"></i></div>
+                <p class="text-slate-400 text-xs font-black uppercase tracking-[0.2em] mb-2">Total Omzet</p>
+                <h3 id="statOmzet" class="text-3xl font-black text-slate-800 tracking-tighter">Rp 0</h3>
+            </div>
+            <div class="bg-white p-8 rounded-[2.5rem] card-shadow border border-slate-100">
+                <p class="text-slate-400 text-xs font-black uppercase tracking-[0.2em] mb-2">Bakso Terjual</p>
+                <h3 id="statBakso" class="text-3xl font-black text-slate-800 tracking-tighter">0 <span class="text-sm font-bold text-slate-300">Porsi</span></h3>
+            </div>
+            <div class="bg-white p-8 rounded-[2.5rem] card-shadow border border-slate-100">
+                <p class="text-slate-400 text-xs font-black uppercase tracking-[0.2em] mb-2">Minuman Terjual</p>
+                <h3 id="statMinum" class="text-3xl font-black text-slate-800 tracking-tighter">0 <span class="text-sm font-bold text-slate-300">Gelas</span></h3>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+            <div class="lg:col-span-5">
+                <div class="bg-white p-10 rounded-[3rem] card-shadow border border-slate-100">
+                    <h2 class="text-2xl font-black text-slate-800 mb-8 tracking-tighter">Entri Pesanan</h2>
+                    
+                    <div class="space-y-6">
+                        <div class="flex p-1.5 bg-slate-100 rounded-2xl mb-8">
+                            <button onclick="setCategory('Makanan')" id="tabMakan" class="flex-1 py-3 rounded-xl font-black text-sm transition-all bg-white shadow-md text-orange-600">MAKANAN</button>
+                            <button onclick="setCategory('Minuman')" id="tabMinum" class="flex-1 py-3 rounded-xl font-black text-sm transition-all text-slate-400">MINUMAN</button>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-2">Pilih Menu</label>
+                            <select id="itemName" class="w-full p-5 bg-slate-50 border-2 border-slate-100 rounded-3xl focus:border-orange-500 outline-none font-bold text-slate-700 transition-all"></select>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-5">
+                            <div class="space-y-2">
+                                <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-2">Jumlah</label>
+                                <input type="number" id="itemQty" value="1" min="1" class="w-full p-5 bg-slate-50 border-2 border-slate-100 rounded-3xl focus:border-orange-500 outline-none font-black text-slate-800 text-center text-xl">
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-2">Harga Per Unit</label>
+                                <input type="text" id="itemPriceDisplay" placeholder="Rp 0" onkeyup="handlePriceInput(this)" class="w-full p-5 bg-slate-50 border-2 border-slate-100 rounded-3xl focus:border-orange-500 outline-none font-black text-slate-800 text-xl tracking-tighter">
+                            </div>
+                        </div>
+
+                        <button onclick="saveTransaction()" class="w-full bg-slate-900 hover:bg-orange-600 text-white py-6 rounded-[2rem] font-black text-xl transition-all shadow-2xl shadow-slate-300 active:scale-[0.98] mt-4 uppercase tracking-widest">
+                            Simpan Data
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-7">
+                <div class="bg-white rounded-[3rem] card-shadow border border-slate-100 overflow-hidden">
+                    <div class="p-8 border-b border-slate-50 flex justify-between items-center bg-slate-50/50">
+                        <h2 class="text-xl font-black text-slate-800 tracking-tight">TRANSAKSI TERBARU</h2>
+                        <button onclick="clearAll()" class="text-[10px] font-black text-white bg-red-500 px-5 py-2.5 rounded-full hover:bg-red-600 transition shadow-lg shadow-red-200">RESET</button>
+                    </div>
+                    <div class="max-h-[550px] overflow-y-auto">
+                        <table class="w-full text-left">
+                            <thead class="sticky top-0 bg-white/90 backdrop-blur-md z-10">
+                                <tr class="text-slate-400 text-[10px] uppercase font-black tracking-[0.2em]">
+                                    <th class="px-10 py-6">Item</th>
+                                    <th class="px-10 py-6 text-center">Qty</th>
+                                    <th class="px-10 py-6">Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody" class="text-sm font-bold divide-y divide-slate-50">
+                                </tbody>
+                        </table>
+                        <div id="emptyState" class="p-24 text-center flex flex-col items-center">
+                            <div class="w-24 h-24 bg-slate-50 rounded-full flex items-center justify-center mb-6">
+                                <i class="fas fa-folder-open text-slate-200 text-4xl"></i>
+                            </div>
+                            <p class="text-slate-300 font-black uppercase text-xs tracking-[0.3em]">Belum Ada Data</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let currentCategory = 'Makanan';
+        let transactions = JSON.parse(localStorage.getItem('bakso_boss_pos_v4')) || [];
+        let rawPrice = 0; // Untuk menyimpan angka asli tanpa titik
+
+        const menuData = {
+            'Makanan': ['Bakso Urat Granat', 'Bakso Mercon Spesial', 'Bakso Telur Puyuh', 'Bakso Urat Jumbo', 'Mie Ayam Ceker'],
+            'Minuman': ['Es Teh Manis', 'Es Jeruk Segar', 'Es Campur Boss', 'Es Kelapa Muda', 'Teh Botol Sosro']
+        };
+
+        // --- FUNGSI FORMAT MATA UANG (DENGAN TITIK) ---
+        function formatRupiah(angka) {
+            return Number(angka).toLocaleString('id-ID');
+        }
+
+        // --- AUTO FORMAT SAAT MENGETIK DI INPUT ---
+        function handlePriceInput(el) {
+            // Hapus semua karakter kecuali angka
+            let value = el.value.replace(/[^0-9]/g, '');
+            rawPrice = value; // simpan angka aslinya
+            
+            if (value === "") {
+                el.value = "";
+                return;
+            }
+            
+            // Format tampilannya dengan titik
+            el.value = formatRupiah(value);
+        }
+
+        function changeTab(tab) {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active-menu');
+                btn.classList.add('text-slate-400');
+            });
+            const activeBtn = document.getElementById('nav-' + tab);
+            activeBtn.classList.add('active-menu');
+            activeBtn.classList.remove('text-slate-400');
+
+            if(tab === 'makanan') setCategory('Makanan');
+            if(tab === 'minuman') setCategory('Minuman');
+        }
+
+        function setCategory(cat) {
+            currentCategory = cat;
+            const tabM = document.getElementById('tabMakan');
+            const tabD = document.getElementById('tabMinum');
+            const select = document.getElementById('itemName');
+
+            if(cat === 'Makanan') {
+                tabM.classList.add('bg-white', 'shadow-md', 'text-orange-600');
+                tabM.classList.remove('text-slate-400');
+                tabD.classList.remove('bg-white', 'shadow-md', 'text-orange-600');
+                tabD.classList.add('text-slate-400');
+            } else {
+                tabD.classList.add('bg-white', 'shadow-md', 'text-orange-600');
+                tabD.classList.remove('text-slate-400');
+                tabM.classList.remove('bg-white', 'shadow-md', 'text-orange-600');
+                tabM.classList.add('text-slate-400');
+            }
+            select.innerHTML = menuData[cat].map(item => `<option value="${item}">${item}</option>`).join('');
+        }
+
+        function render() {
+            const body = document.getElementById('tableBody');
+            const empty = document.getElementById('emptyState');
+            
+            if(transactions.length === 0) {
+                empty.style.display = 'flex';
+                body.innerHTML = '';
+            } else {
+                empty.style.display = 'none';
+                body.innerHTML = transactions.map(t => `
+                    <tr class="hover:bg-orange-50/50 transition duration-300 animate-item">
+                        <td class="px-10 py-7">
+                            <span class="block font-black text-slate-800 text-lg tracking-tight">${t.name}</span>
+                            <span class="text-[9px] uppercase font-black text-slate-300 tracking-widest italic">${t.cat} • ${t.time}</span>
+                        </td>
+                        <td class="px-10 py-7 text-center font-black text-slate-400 text-xl">${t.qty}</td>
+                        <td class="px-10 py-7 font-black text-slate-900 text-lg">Rp ${formatRupiah(t.qty * t.price)}</td>
+                    </tr>
+                `).join('');
+            }
+
+            let total = 0, mCount = 0, dCount = 0;
+            transactions.forEach(t => {
+                total += (t.qty * t.price);
+                if(t.cat === 'Makanan') mCount += parseInt(t.qty);
+                else dCount += parseInt(t.qty);
+            });
+
+            document.getElementById('statOmzet').innerText = "Rp " + formatRupiah(total);
+            document.getElementById('statBakso').innerHTML = `${mCount} <span class="text-sm font-bold text-slate-300">Porsi</span>`;
+            document.getElementById('statMinum').innerHTML = `${dCount} <span class="text-sm font-bold text-slate-300">Gelas</span>`;
+        }
+
+        function saveTransaction() {
+            const name = document.getElementById('itemName').value;
+            const qty = document.getElementById('itemQty').value;
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            if(!rawPrice || rawPrice <= 0) {
+                alert("Harap masukkan harga!");
+                return;
+            }
+
+            transactions.unshift({ 
+                cat: currentCategory, 
+                name, 
+                qty, 
+                price: parseInt(rawPrice), // Simpan sebagai angka asli
+                time 
+            });
+            
+            localStorage.setItem('bakso_boss_pos_v4', JSON.stringify(transactions));
+            render();
+            
+            // Reset
+            document.getElementById('itemPriceDisplay').value = '';
+            rawPrice = 0;
+            document.getElementById('itemQty').value = 1;
+        }
+
+        function clearAll() {
+            if(confirm('Hapus seluruh riwayat jualan?')) {
+                transactions = [];
+                localStorage.removeItem('bakso_boss_pos_v4');
+                render();
+            }
+        }
+
+        setCategory('Makanan');
+        render();
+    </script>
+</body>
+</html>
